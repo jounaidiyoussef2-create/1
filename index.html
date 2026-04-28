@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoundWave Instruments | Feel The Sound</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --card-bg: #151515;
+            --text-color: #ffffff;
+            --accent-color: #8b5cf6; /* Purple */
+            --accent-glow: rgba(139, 92, 246, 0.3);
+            --secondary-color: #3b82f6; /* Blue */
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: var(--transition);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* Cart Toggle Mechanism (No JS) */
+        #cart-toggle {
+            display: none;
+        }
+
+        /* Header */
+        header {
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: rgba(10, 10, 10, 0.82);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--text-color);
+        }
+
+        .logo span {
+            color: var(--accent-color);
+        }
+
+        nav ul {
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            font-weight: 400;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        nav a:hover {
+            opacity: 1;
+            color: var(--accent-color);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        /* Cart Icon */
+        .cart-icon-btn {
+            position: relative;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-icon-btn:hover {
+            border-color: var(--accent-color);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: var(--accent-color);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-color);
+        }
+
+        /* Cart Drawer */
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: var(--card-bg);
+            z-index: 2000;
+            box-shadow: -20px 0 50px rgba(0,0,0,0.5);
+            transition: var(--transition);
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1999;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        #cart-toggle:checked ~ .cart-drawer {
+            right: 0;
+        }
+
+        #cart-toggle:checked ~ .cart-overlay {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .close-cart {
+            cursor: pointer;
+            font-size: 1.5rem;
+            opacity: 0.5;
+        }
+
+        .close-cart:hover {
+            opacity: 1;
+        }
+
+        .cart-items {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 1rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .cart-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .cart-item-info h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .cart-item-info p {
+            font-size: 0.8rem;
+            opacity: 0.5;
+            margin-bottom: 0.5rem;
+        }
+
+        .cart-item-price {
+            font-weight: 700;
+            color: var(--accent-color);
+            font-size: 0.9rem;
+        }
+
+        .cart-footer {
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 20px var(--accent-glow);
+            transition: var(--transition);
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            background: #7c3aed;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at center, #1a1a2e 0%, var(--bg-color) 70%);
+            padding: 0 5%;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 10vw, 6.5rem);
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -3px;
+            background: linear-gradient(to bottom, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            opacity: 0.6;
+            max-width: 650px;
+            margin-bottom: 3rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1.2rem 3rem;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 15px 30px var(--accent-glow);
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px var(--accent-glow);
+            background: #7c3aed;
+        }
+
+        /* Section Universal */
+        section {
+            padding: 120px 5%;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 5rem;
+            text-align: center;
+            letter-spacing: -1.5px;
+        }
+
+        /* Instruments Grid */
+        .instruments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+        }
+
+        .card:hover .card-img {
+            transform: scale(1.08);
+        }
+
+        .card-content {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-12px);
+            border-color: var(--accent-color);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+        }
+
+        .card p {
+            opacity: 0.6;
+            font-size: 0.95rem;
+            margin-bottom: 2.5rem;
+            flex-grow: 1;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .price {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent-color);
+        }
+
+        .buy-btn {
+            padding: 0.8rem 1.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .card:hover .buy-btn {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            box-shadow: 0 5px 15px var(--accent-glow);
+        }
+
+        /* Categories Section */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .category-item {
+            position: relative;
+            height: 350px;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+        }
+
+        .category-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.5);
+            transition: var(--transition);
+        }
+
+        .category-item:hover .category-img {
+            transform: scale(1.1);
+            filter: brightness(0.7);
+        }
+
+        .category-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 2.5rem;
+            background: linear-gradient(transparent, rgba(0,0,0,1));
+        }
+
+        .category-item h4 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: white;
+            font-weight: 700;
+        }
+
+        .category-item p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        /* Contact Section */
+        .contact-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 4rem;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 50px 100px rgba(0,0,0,0.5);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0.6;
+        }
+
+        .form-group input, 
+        .form-group textarea {
+            width: 100%;
+            padding: 1.2rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            color: white;
+            font-family: inherit;
+            outline: none;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .form-group input:focus, 
+        .form-group textarea:focus {
+            border-color: var(--accent-color);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-group textarea {
+            height: 180px;
+            resize: none;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 10px 20px var(--accent-glow);
+        }
+
+        .submit-btn:hover {
+            background: #7c3aed;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px var(--accent-glow);
+        }
+
+        /* Footer */
+        footer {
+            padding: 6rem 5% 4rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 100px;
+        }
+
+        .footer-logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 3rem;
+            opacity: 0.6;
+            font-weight: 600;
+        }
+
+        .social-links span:hover {
+            opacity: 1;
+            color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .copyright {
+            opacity: 0.3;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .header-left { gap: 1.5rem; }
+            nav ul { gap: 1rem; }
+        }
+
+        @media (max-width: 768px) {
+            nav { display: none; }
+            .hero h1 { font-size: 4rem; letter-spacing: -2px; }
+            section { padding: 80px 5%; }
+            .contact-container { padding: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <input type="checkbox" id="cart-toggle">
+    
+    <label for="cart-toggle" class="cart-overlay"></label>
+
+    <!-- Shopping Cart Drawer -->
+    <div class="cart-drawer">
+        <div class="cart-header">
+            <h3>Your Cart</h3>
+            <label for="cart-toggle" class="close-cart">✕</label>
+        </div>
+        <div class="cart-items">
+            <!-- Sample Cart Items for visual -->
+            <div class="cart-item">
+                <img src="https://images.unsplash.com/photo-1550291652-6ea9114a47b1?auto=format&fit=crop&q=80&w=200" alt="Item">
+                <div class="cart-item-info">
+                    <h4>Electric Guitar</h4>
+                    <p>Edition: Pro Platinum</p>
+                    <div class="cart-item-price">1200 DH</div>
+                </div>
+            </div>
+            <div class="cart-item">
+                <img src="https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?auto=format&fit=crop&q=80&w=200" alt="Item">
+                <div class="cart-item-info">
+                    <h4>Drum Kit</h4>
+                    <p>Finish: Dark Walnut</p>
+                    <div class="cart-item-price">3200 DH</div>
+                </div>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <div class="total-row">
+                <span>Total</span>
+                <span>4400 DH</span>
+            </div>
+            <button class="checkout-btn">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-left">
+            <div class="logo">Sound<span>Wave</span></div>
+            <nav>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#instruments">Instruments</a></li>
+                    <li><a href="#categories">Categories</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="header-right">
+            <label for="cart-toggle" class="cart-icon-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <div class="cart-badge">2</div>
+            </label>
+        </div>
+    </header>
+
+    <div id="home">
+        <section class="hero">
+            <h1>Feel The Sound</h1>
+            <p>Discover the finest precision-crafted instruments. From local workshops to world-renowned stages, we bring the voice of passion to your fingertips.</p>
+            <a href="#instruments" class="btn">Shop Now</a>
+        </section>
+    </div>
+
+    <section id="instruments">
+        <h2 class="section-title">New Arrivals</h2>
+        <div class="instruments-grid">
+            <!-- 1. Electric Guitar -->
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1550291652-6ea9114a47b1?auto=format&fit=crop&q=80&w=600" alt="Electric Guitar" class="card-img">
+                <div class="card-content">
+                    <h3>Electric Guitar</h3>
+                    <p>Professional grade solid-body electric guitar with dual humbuckers and mahogany finish.</p>
+                    <div class="price-row">
+                        <div class="price">1200 DH</div>
+                        <a href="#" class="buy-btn">Buy Now</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 2. Grand Piano -->
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1552422535-c45813c61732?auto=format&fit=crop&q=80&w=600" alt="Grand Piano" class="card-img">
+                <div class="card-content">
+                    <h3>Grand Piano</h3>
+                    <p>Concert-grade grand piano with weighted action keys and authentic wooden soundboard.</p>
+                    <div class="price-row">
+                        <div class="price">4500 DH</div>
+                        <a href="#" class="buy-btn">Buy Now</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 3. Drum Kit -->
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?auto=format&fit=crop&q=80&w=600" alt="Drum Kit" class="card-img">
+                <div class="card-content">
+                    <h3>Drum Kit</h3>
+                    <p>High-performance 5-piece drum kit including hardware and premium bronze cymbals.</p>
+                    <div class="price-row">
+                        <div class="price">3200 DH</div>
+                        <a href="#" class="buy-btn">Buy Now</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 4. Violin -->
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1612225330812-01a9c6b355ec?auto=format&fit=crop&q=80&w=600" alt="Violin" class="card-img">
+                <div class="card-content">
+                    <h3>Violin</h3>
+                    <p>Intermediate level violin handcrafted from aged spruce and maple for rich, warm tones.</p>
+                    <div class="price-row">
+                        <div class="price">1800 DH</div>
+                        <a href="#" class="buy-btn">Buy Now</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 5. Saxophone -->
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1528143358801-4153056453e0?auto=format&fit=crop&q=80&w=600" alt="Saxophone" class="card-img">
+                <div class="card-content">
+                    <h3>Saxophone</h3>
+                    <p>Elegant brass alto saxophone with responsive keys and balanced acoustic projection.</p>
+                    <div class="price-row">
+                        <div class="price">2100 DH</div>
+                        <a href="#" class="buy-btn">Buy Now</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 6. Bass Guitar -->
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1583701620953-e847be274291?auto=format&fit=crop&q=80&w=600" alt="Bass Guitar" class="card-img">
+                <div class="card-content">
+                    <h3>Bass Guitar</h3>
+                    <p>4-string electric bass with punchy pickups and a comfortable slim-neck profile.</p>
+                    <div class="price-row">
+                        <div class="price">1500 DH</div>
+                        <a href="#" class="buy-btn">Buy Now</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 7. Acoustic Guitar -->
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&q=80&w=600" alt="Acoustic Guitar" class="card-img">
+                <div class="card-content">
+                    <h3>Acoustic Guitar</h3>
+                     <p>Full-spectrum acoustic guitar with a solid cedar top for deep, resonant low-ends.</p>
+                    <div class="price-row">
+                        <div class="price">900 DH</div>
+                        <a href="#" class="buy-btn">Buy Now</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 8. Synthesizer -->
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1590523278191-995cbcda646b?auto=format&fit=crop&q=80&w=600" alt="Synthesizer" class="card-img">
+                <div class="card-content">
+                    <h3>Analog Synth</h3>
+                     <p>Powerful 3-oscillator analog synthesizer with 37 keys and massive sonic modulation.</p>
+                    <div class="price-row">
+                        <div class="price">2800 DH</div>
+                        <a href="#" class="buy-btn">Buy Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="categories">
+        <h2 class="section-title">Explore Categories</h2>
+        <div class="categories-grid">
+            <div class="category-item">
+                <img src="https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?auto=format&fit=crop&q=80&w=600" alt="Strings" class="category-img">
+                <div class="category-info">
+                    <h4>Strings</h4>
+                    <p>Guitars, violins, cellos, and more.</p>
+                </div>
+            </div>
+            <div class="category-item">
+                <img src="https://images.unsplash.com/photo-1543443258-92b04ad5ecf1?auto=format&fit=crop&q=80&w=600" alt="Percussion" class="category-img">
+                <div class="category-info">
+                    <h4>Percussion</h4>
+                    <p>Drum kits and hand drums.</p>
+                </div>
+            </div>
+            <div class="category-item">
+                <img src="https://images.unsplash.com/photo-1552422535-c45813c61732?auto=format&fit=crop&q=80&w=600" alt="Keyboards" class="category-img">
+                <div class="category-info">
+                    <h4>Keyboards</h4>
+                    <p>Digital and acoustic pianos.</p>
+                </div>
+            </div>
+            <div class="category-item">
+                <img src="https://images.unsplash.com/photo-1590602847861-f357a9302bbc?auto=format&fit=crop&q=80&w=600" alt="Studio Gear" class="category-img">
+                <div class="category-info">
+                    <h4>Studio Gear</h4>
+                    <p>Microphones and recording gear.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <h2 class="section-title">Get In Touch</h2>
+        <div class="contact-container">
+            <form action="#">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" placeholder="Your name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="Your email address" required>
+                </div>
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" placeholder="How can we help you?"></textarea>
+                </div>
+                <button type="submit" class="submit-btn" onclick="return false;">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">SoundWave Instruments</div>
+        <div class="social-links">
+            <span>Instagram</span>
+            <span>Facebook</span>
+            <span>YouTube</span>
+        </div>
+        <div class="copyright">© 2026 SoundWave Instruments. All rights reserved. Built with Passion.</div>
+    </footer>
+
+</body>
+</html>
